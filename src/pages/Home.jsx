@@ -1,31 +1,27 @@
-
 import { useEffect, useState } from "react";
 import axios from "axios";
-import RecipeCard from "../components/RecipeCard";
+import RecipeCard from "../components/Recipecard";
 
 function Home() {
-
   // Store all recipes fetched from API
   const [recipes, setRecipes] = useState([]);
 
   // Store total number of recipes available
   const [total, setTotal] = useState(0);
 
-  const[loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const[errorMsg, setErrorMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState("");
 
   // Store current search query
   const [searchQuery, setSearchQuery] = useState("");
 
   // Fetch recipes from API
   async function fetchRecipes(skipcount, query = "") {
-
     setLoading(true);
     setErrorMsg(""); // Clear previous error
 
     try {
-
       // Base API URL
       let url = "https://dummyjson.com/recipes";
 
@@ -39,8 +35,8 @@ function Home() {
         params: {
           limit: 6,
           skip: skipcount,
-          ...(query && { q: query })
-        }
+          ...(query && { q: query }),
+        },
       });
 
       // Get recipes from API response
@@ -48,21 +44,16 @@ function Home() {
 
       // If skip is 0, replace old data; otherwise add new data
       setRecipes((prev) =>
-        skipcount === 0 ? newRecipes : [
-        ...prev,
-        ...newRecipes
-      ]);
+        skipcount === 0 ? newRecipes : [...prev, ...newRecipes],
+      );
 
       // Store total matching recipes
       setTotal(response.data.total);
-
     } catch (error) {
-
       // Handle API errors
       console.error("Failed to fetch recipes:", error);
 
       setErrorMsg("Failed to fetch recipes!");
-
     } finally {
       // Stop loading after API request completes
       setLoading(false);
@@ -74,34 +65,35 @@ function Home() {
     fetchRecipes(0);
   }, []);
 
- function handleSearch(e) {
- // console.log(e.target);
- e.preventDefault();
- const form=new FormData(e.target);
- let query=form.get("query").trim();
-setSearchQuery(query);
- 
-if(query){
-  fetchRecipes(0,query);
-} else {
-  fetchRecipes(0);
-}
- }
+  function handleSearch(e) {
+    // console.log(e.target);
+    e.preventDefault();
+    const form = new FormData(e.target);
+    let query = form.get("query").trim();
+    setSearchQuery(query);
+
+    if (query) {
+      fetchRecipes(0, query);
+    } else {
+      fetchRecipes(0);
+    }
+  }
 
   if (errorMsg) {
-   return(
-    <main className="max-w-6xl mx-auto px-4 py-8">
-      <p className="text-center text-accent ">{errorMsg}</p>
-    </main>
-   )
+    return (
+      <main className="max-w-6xl mx-auto px-4 py-8">
+        <p className="text-center text-accent ">{errorMsg}</p>
+      </main>
+    );
   }
 
   return (
     <main className="max-w-6xl mx-auto px-4 py-8">
-
       {/* Search form */}
-      <form  onSubmit={handleSearch} className="flex gap-2 max-w-md mx-auto mb-8">
-
+      <form
+        onSubmit={handleSearch}
+        className="flex gap-2 max-w-md mx-auto mb-8"
+      >
         {/* Search input field */}
         <input
           type="text"
@@ -123,7 +115,6 @@ if(query){
             {`No recipes found for \`${searchQuery}\``}
           </p>
         )} */}
-
       </form>
 
       {loading && <p className="text-center py-6 text-muted">Loading...</p>}
@@ -136,39 +127,25 @@ if(query){
 
       {/* Display recipes in grid layout */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-
         {/* map() displays each recipe using RecipeCard */}
         {recipes.map((recipe) => (
-          <RecipeCard
-            key={recipe.id}
-            recipe={recipe}
-          />
+          <RecipeCard key={recipe.id} recipe={recipe} />
         ))}
-
       </div>
 
       {/* Show Load More if more recipes are available */}
       {recipes.length < total && (
-
         <div className="text-center mt-8">
-
           <button
             type="button"
-
             // Fetch next recipes with current search query
-            onClick={() =>
-              fetchRecipes(recipes.length, searchQuery)
-            }
-
+            onClick={() => fetchRecipes(recipes.length, searchQuery)}
             className="bg-accent hover:bg-accent-hover text-white rounded px-6 py-2 font-medium"
           >
             Load More
           </button>
-
         </div>
-
       )}
-
     </main>
   );
 }
