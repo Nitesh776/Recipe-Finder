@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import axios from "axios";
 import RecipeCard from "../components/Recipecard";
+import useLoading from "../Hooks/useLoading";
 
 function Home() {
   // Store all recipes fetched from API
@@ -9,16 +10,19 @@ function Home() {
   // Store total number of recipes available
   const [total, setTotal] = useState(0);
 
-  const [loading, setLoading] = useState(true);
+ // const [loading, setLoading] = useState(true);
 
   const [errorMsg, setErrorMsg] = useState("");
+
+  const { loading, startLoading, stopLoading } = useLoading();
 
   // Store current search query
   const [searchQuery, setSearchQuery] = useState("");
 
   // Fetch recipes from API
   async function fetchRecipes(skipcount, query = "") {
-    setLoading(true);
+   // setLoading(true);
+   startLoading();
     setErrorMsg(""); // Clear previous error
 
     try {
@@ -56,7 +60,8 @@ function Home() {
       setErrorMsg("Failed to fetch recipes!");
     } finally {
       // Stop loading after API request completes
-      setLoading(false);
+      // setLoading(false);
+      stopLoading();
     }
   }
 
